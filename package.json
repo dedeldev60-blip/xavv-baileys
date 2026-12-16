@@ -1,0 +1,24 @@
+{
+  "name": "xavv",
+  "version": "1.0.0",
+  "description": "Xavv WhatsApp Web client wrapper based on the Baileys library",
+  "type": "module",
+  "main": "src/index.js",
+  "exports": {
+    ".": "./src/index.js",
+    "./Defaults": "./src/Defaults/index.js",
+    "./WAProto": "./WAProto/index.js"
+  },
+  "scripts": {
+    "start": "node src/cli.js",
+    "check": "node --check src/index.js && node --check src/cli.js && node --check src/Defaults/index.js && node --check WAProto/index.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@whiskeysockets/baileys": "^7.2.2",
+    "@wppconnect/wa-proto": "^2.3000.1057894411",
+    "qrcode-terminal": "^0.12.0"
+  }
+}
