@@ -123,7 +123,14 @@ async function start() {
 }
 
 async function main() {
-  await getPairingNumber();
+  const { state } = await useMultiFileAuthState(sessionDir);
+
+  if (!state.creds.registered) {
+    await getPairingNumber();
+  } else {
+    console.log('[Xavv] Session terdaftar ditemukan. Menggunakan session lama...');
+  }
+
   rl.close();
   await start();
 }
