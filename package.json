@@ -20,7 +20,7 @@
   },
   "scripts": {
     "start": "node src/cli.js",
-    "check": "node --check src/index.js && node --check src/cli.js && node --check src/Defaults/index.js && node --check WAProto/index.js"
+    "check": "node --check src/index.js && node --check src/cli.js && node --check src/Defaults/index.js && node --check WAProto/index.js && node --check src/Utils/buttons.js && node --check src/Utils/capture.js && node --check src/Utils/extra-buttons.js && node --check src/Utils/format.js && node --check src/Utils/interactive.js && node --check src/Utils/latex.js && node --check src/Utils/link-preview.js && node --check src/Utils/media.js && node --check src/Utils/phone.js && node --check src/Utils/rich-response.js && node --check src/Utils/rich.js && node --check src/Utils/send.js && node --check src/Utils/smsg.js"
   },
   "engines": {
     "node": ">=23 <25"
@@ -28,6 +28,8 @@
   "dependencies": {
     "@whiskeysockets/baileys": "^7.2.2",
     "@wppconnect/wa-proto": "^2.3000.1057894411",
+    "katex": "^0.19.1",
+    "mathjax-full": "^3.2.1",
     "qrcode-terminal": "^0.12.0"
   },
   "optionalDependencies": {

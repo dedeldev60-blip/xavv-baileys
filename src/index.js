@@ -58,5 +58,28 @@ export {
   normalizePhoneNumber,
   isValidPhoneNumber
 } from './Utils/phone.js';
+export { smsg } from './Utils/smsg.js';
+export { sendUnifiedResponse } from './Utils/send.js';
+export { sendRichMessage } from './Utils/rich.js';
+export { sendInteractiveMessage } from './Utils/interactive.js';
+export { sendList, sendTable, sendCodeBlock } from './Utils/format.js';
+export { downloadAndSaveMediaMessage } from './Utils/media.js';
+export { sendLatex, sendLatexImage, sendLatexInlineImage, renderLatex } from './Utils/latex.js';
+export { captureUnifiedResponse } from './Utils/capture.js';
 
 export default makeXavvSocket;
+
+export {
+  sendQuickReplyButtons,
+  sendUrlButton,
+  sendCallButton,
+  sendCopyButton
+} from './Utils/buttons.js';
+
+export { sendLinkPreview } from './Utils/link-preview.js';
+export { sendRichResponse } from './Utils/rich-response.js';
+
+export {
+  sendReminderButton,
+  sendMixedButtons
+} from './Utils/extra-buttons.js';
