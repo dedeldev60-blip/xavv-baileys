@@ -1,3 +1,4 @@
+import * as baileys from '@whiskeysockets/baileys';
 import readline from 'node:readline/promises';
 import { stdin as input, stdout as output } from 'node:process';
 import qrcode from 'qrcode-terminal';
@@ -17,6 +18,7 @@ const rl = readline.createInterface({ input, output });
 const sessionDir = DEFAULT_CLI_CONFIG.sessionDir;
 let pairingNumber = normalizePhoneNumber(process.env.PAIRING_NUMBER || '');
 let reconnectTimer;
+let reconnectAttempts = 0;
 let stopping = false;
 let pairingRequested = false;
 
@@ -47,6 +49,29 @@ async function getPairingNumber() {
   console.log('Kosongkan untuk login menggunakan QR.\n');
   pairingNumber = normalizePhoneNumber(await rl.question('Nomor WhatsApp: '));
   return pairingNumber;
+}
+
+function scheduleReconnect() {
+  if (stopping || reconnectTimer) return;
+
+  const delay = Math.min(
+    DEFAULT_CLI_CONFIG.reconnectDelayMs * (2 ** reconnectAttempts),
+    30_000
+  );
+
+  reconnectAttempts += 1;
+  console.log(`[Xavv] Mencoba reconnect dalam ${delay / 1000} detik...`);
+
+  reconnectTimer = setTimeout(async () => {
+    reconnectTimer = undefined;
+
+    try {
+      await start();
+    } catch (error) {
+      console.error('[Xavv] Reconnect gagal:', error?.stack || error);
+      scheduleReconnect();
+    }
+  }, delay);
 }
 
 async function start() {
@@ -91,33 +116,119 @@ async function start() {
       }
     }
     if (connection === 'open') {
+      if (reconnectTimer) clearTimeout(reconnectTimer);
+      reconnectTimer = undefined;
+      reconnectAttempts = 0;
       console.log('[Xavv] Terhubung. Session:', sessionDir);
       console.log('[Xavv] ' + XAVV_CREDIT);
     }
     if (connection !== 'close' || stopping) return;
 
     const statusCode = lastDisconnect?.error?.output?.statusCode;
+    const disconnectError = lastDisconnect?.error;
+
     console.log('[Xavv] Koneksi terputus:', statusCode ?? 'unknown');
+    console.error('[Xavv] Detail:', disconnectError?.message || 'Tidak ada detail error');
+
     if (statusCode === DisconnectReason.loggedOut) {
-      console.log('[Xavv] Session logout. Hapus folder session untuk login ulang.');
+      console.log('[Xavv] Session logout. Login ulang diperlukan.');
       stopping = true;
       return;
     }
-    if (reconnectTimer) clearTimeout(reconnectTimer);
-    reconnectTimer = setTimeout(() => {
-      start().catch((error) => console.error('[Xavv] Reconnect gagal:', error));
-    }, DEFAULT_CLI_CONFIG.reconnectDelayMs);
+
+    scheduleReconnect();
   });
 
 
 
   sock.ev.on('messages.upsert', ({ messages, type }) => {
     if (type !== 'notify') return;
+
     for (const message of messages) {
-      const jid = message.key?.remoteJid;
-      const text = message.message?.conversation
-        ?? message.message?.extendedTextMessage?.text;
-      if (jid && text) console.log(`[Pesan masuk] ${jid}: ${text}`);
+      if (!message.message || message.key?.fromMe) continue;
+
+      const jid = message.key?.remoteJid || 'unknown';
+      const content = baileys.extractMessageContent(message.message);
+      const messageType = baileys.getContentType(content);
+
+      if (!messageType) {
+        console.log(`[Pesan masuk] ${jid}: Tipe pesan tidak dikenal`);
+        continue;
+      }
+
+      const data = content[messageType];
+      const text = content.conversation
+        ?? content.extendedTextMessage?.text
+        ?? data?.caption
+        ?? data?.text
+        ?? '';
+
+      console.log(`[Pesan masuk] ${jid}`);
+      console.log(`Tipe: ${messageType}`);
+
+      if (text) console.log(`Isi: ${text}`);
+
+      switch (messageType) {
+        case 'imageMessage':
+        case 'videoMessage':
+        case 'documentMessage':
+          if (data?.fileName) console.log(`File: ${data.fileName}`);
+          if (data?.mimetype) console.log(`MIME: ${data.mimetype}`);
+          break;
+
+        case 'audioMessage':
+          console.log(`Voice note: ${Boolean(data?.ptt)}`);
+          if (data?.mimetype) console.log(`MIME: ${data.mimetype}`);
+          break;
+
+        case 'stickerMessage':
+          if (data?.mimetype) console.log(`MIME: ${data.mimetype}`);
+          break;
+
+        case 'locationMessage':
+        case 'liveLocationMessage':
+          console.log('Informasi lokasi diterima.');
+          break;
+
+        case 'contactMessage':
+        case 'contactsArrayMessage':
+          console.log('Informasi kontak diterima.');
+          break;
+
+        case 'reactionMessage':
+          console.log(`Reaksi: ${data?.text || '(kosong)'}`);
+          break;
+
+        case 'pollCreationMessage':
+        case 'pollCreationMessageV2':
+        case 'pollCreationMessageV3':
+          console.log('Pesan polling diterima.');
+          break;
+
+        default: {
+          console.log('Konten pesan berhasil dikenali.');
+
+          if (data && typeof data === 'object') {
+            const fields = Object.keys(data);
+            if (fields.length) {
+              console.log(`Field tersedia: ${fields.join(', ')}`);
+            }
+
+            for (const key of [
+              'title', 'caption', 'fileName', 'mimetype',
+              'name', 'selectedDisplayText',
+              'selectedButtonId', 'selectedRowId'
+            ]) {
+              const value = data[key];
+              if (typeof value === 'string' && value.length) {
+                console.log(`${key}: ${value}`);
+              }
+            }
+          }
+
+          break;
+        }
+      }
     }
   });
 }

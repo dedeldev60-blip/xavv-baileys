@@ -11,7 +11,7 @@ export const LIBRARY_VERSION = '1.0.0';
 export const DEFAULT_NEWSLETTER_JID = '120363413226483863@newsletter';
 export const XAVV_CREDIT = 'Thanks for using Xavv Bail — Credit: @xavv';
 export const DEFAULT_SESSION_DIR = process.env.XAVV_SESSION_DIR || './session';
-export const DEFAULT_RECONNECT_DELAY_MS = 2000;
+export const DEFAULT_RECONNECT_DELAY_MS = 1500;
 export const DEFAULT_CONNECTION_CONFIG = Object.freeze({
   browser: Browsers.macOS('Chrome'),
   markOnlineOnConnect: false,

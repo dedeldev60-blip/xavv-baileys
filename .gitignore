@@ -3,3 +3,8 @@ session/
 *.backup
 *.backup2
 .env
+
+session-repair/
+src/cli.js.before-message-support
+
+src/cli.js.syntax-backup
