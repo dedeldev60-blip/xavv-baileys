@@ -61,6 +61,35 @@ async function start() {
       qrcode.generate(qr, { small: true });
     }
     if (connection === 'connecting') console.log('[Xavv] Menghubungkan...');
+    if (
+      connection === 'connecting' &&
+      pairingNumber &&
+      !state.creds.registered &&
+      !pairingRequested
+    ) {
+      if (!isValidPhoneNumber(pairingNumber)) {
+        console.error('[Xavv] Nomor tidak valid. Gunakan 8–15 digit termasuk kode negara.');
+        stopping = true;
+        return;
+      }
+
+      pairingRequested = true;
+      try {
+        console.log('[Xavv] Menunggu koneksi WhatsApp siap...');
+        await new Promise(resolve => setTimeout(resolve, 3000));
+
+        if (stopping) return;
+
+        const code = await sock.requestPairingCode(pairingNumber);
+        console.log('\n================================');
+        console.log(' XAVV PAIRING CODE:', code);
+        console.log('================================');
+        console.log('Masukkan kode melalui menu Perangkat tertaut di WhatsApp.');
+      } catch (error) {
+        pairingRequested = false;
+        console.error('[Xavv] Gagal meminta pairing code:', error?.stack || error);
+      }
+    }
     if (connection === 'open') {
       console.log('[Xavv] Terhubung. Session:', sessionDir);
       console.log('[Xavv] ' + XAVV_CREDIT);
@@ -80,17 +109,7 @@ async function start() {
     }, DEFAULT_CLI_CONFIG.reconnectDelayMs);
   });
 
-  if (pairingNumber && !state.creds.registered && !pairingRequested) {
-    if (!isValidPhoneNumber(pairingNumber)) {
-      throw new Error('Nomor tidak valid. Gunakan 8–15 digit termasuk kode negara.');
-    }
-    pairingRequested = true;
-    const code = await sock.requestPairingCode(pairingNumber);
-    console.log('\n================================');
-    console.log(' XAVV PAIRING CODE:', code);
-    console.log('================================');
-    console.log('Masukkan kode melalui menu Perangkat tertaut di WhatsApp.');
-  }
+
 
   sock.ev.on('messages.upsert', ({ messages, type }) => {
     if (type !== 'notify') return;
