@@ -1,24 +1,42 @@
 {
   "name": "xavv",
-  "version": "1.0.0",
-  "description": "Xavv WhatsApp Web client wrapper based on the Baileys library",
+  "version": "1.1.0",
+  "description": "Xavv WhatsApp Web client based on Baileys",
   "type": "module",
-  "main": "src/index.js",
+  "main": "./src/index.js",
   "exports": {
-    ".": "./src/index.js",
-    "./Defaults": "./src/Defaults/index.js",
-    "./WAProto": "./WAProto/index.js"
+    ".": {
+      "import": "./src/index.js",
+      "require": "./src/index.js"
+    },
+    "./Defaults": {
+      "import": "./src/Defaults/index.js",
+      "require": "./src/Defaults/index.js"
+    },
+    "./WAProto": {
+      "import": "./WAProto/index.js",
+      "require": "./WAProto/index.js"
+    }
   },
   "scripts": {
     "start": "node src/cli.js",
     "check": "node --check src/index.js && node --check src/cli.js && node --check src/Defaults/index.js && node --check WAProto/index.js"
   },
   "engines": {
-    "node": ">=20"
+    "node": ">=23 <25"
   },
   "dependencies": {
     "@whiskeysockets/baileys": "^7.2.2",
     "@wppconnect/wa-proto": "^2.3000.1057894411",
     "qrcode-terminal": "^0.12.0"
+  },
+  "optionalDependencies": {
+    "@img/sharp-wasm32": "^0.35.6",
+    "sharp": "^0.35.6"
+  },
+  "allowScripts": {
+    "@whiskeysockets/baileys@7.2.3": true,
+    "protobufjs@8.8.1": true,
+    "protobufjs@7.6.6": true
   }
 }
